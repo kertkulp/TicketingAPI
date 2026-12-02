@@ -5,11 +5,11 @@ Focus: concurrency-safe seat booking, temporary holds, idempotency, webhooks.
 
 ## Phase 0: Setup
 
-- [ ] Install .NET SDK, Docker, editor, and `dotnet-ef` tool
-- [ ] Create solution with API project and xUnit test project
-- [ ] Run the template once, then remove the sample code
-- [ ] Add `docker-compose.yml` with Postgres
-- [ ] Create GitHub repo, README stub, and this plan
+- [x] Install .NET SDK, Docker, editor, and `dotnet-ef` tool
+- [x] Create solution with API project and xUnit test project
+- [x] Run the template once, then remove the sample code
+- [x] Add `docker-compose.yml` with Postgres
+- [x] Create GitHub repo, README stub, and this plan
 
 ## Phase 1: Core domain and CRUD
 
