@@ -1,11 +1,14 @@
 @host = http://localhost:5040
 
-POST {{host}}/api/events
-Content-Type: application/json
+# POST {{host}}/api/events
+# Content-Type: application/json
 
-{
-  "name": "Jazz Night",
-  "startsAt": "2027-03-14T19:00:00Z",
-  "location": "Main Hall",
-  "seatLayout": { "rows": 3, "seatsPerRow": 4, "price": 25.00 }
-}
+# {
+#   "name": "Jazz Night",
+#   "startsAt": "2027-03-14T19:00:00Z",
+#   "location": "Main Hall",
+#   "seatLayout": { "rows": 3, "seatsPerRow": 4, "price": 25.00 }
+# }
+
+GET {{host}}/api/01a23c44-9b1b-7939-90ae-3b94e84040cc
+Content-Type: application/json

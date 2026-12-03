@@ -1,4 +1,5 @@
 using System.Data.Common;
+using Microsoft.EntityFrameworkCore;
 using Ticketing.Api.Data;
 using Ticketing.Api.Domain;
 
@@ -11,6 +12,8 @@ public static class EventEndpoints
         var group = app.MapGroup("/api/events").WithTags("Events");
 
         group.MapPost("/", CreateEvent);
+
+        group.MapGet("/{id:guid}", GetEvent);
     }
 
     public static async Task<IResult> CreateEvent(
@@ -71,5 +74,24 @@ public static class EventEndpoints
         var response = new EventResponse(ev.Id, ev.Name, ev.Description, ev.StartsAt, ev.Location);
 
         return Results.Created($"/api/events/{ev.Id}", response);
+    }
+
+    public static async Task<IResult> GetEvent(Guid id, AppDbContext db, CancellationToken ct)
+    {
+        var result = await db
+            .Events.AsNoTracking()
+            .Where(e => e.Id == id)
+            .Select(e => new EventDetailsResponse(
+                e.Id,
+                e.Name,
+                e.Description,
+                e.StartsAt,
+                e.Location,
+                e.Seats.Count(),
+                e.Seats.Count(s => s.Status == SeatStatus.Available)
+            ))
+            .FirstOrDefaultAsync(ct);
+
+        return result is null ? Results.NotFound() : Results.Ok(result);
     }
 }

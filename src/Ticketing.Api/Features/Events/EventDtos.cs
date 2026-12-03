@@ -17,3 +17,13 @@ public record EventResponse(
     DateTimeOffset StartsAt,
     string Location
 );
+
+public record EventDetailsResponse(
+    Guid Id,
+    string Name,
+    string? Description,
+    DateTimeOffset StartsAt,
+    string Location,
+    int TotalSeats,
+    int AvailableSeats
+);
