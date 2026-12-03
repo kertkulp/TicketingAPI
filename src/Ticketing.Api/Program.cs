@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Ticketing.Api.Data;
+using Ticketing.Api.Features.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,5 +21,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.MapEventEndpoints();
 
 app.Run();
