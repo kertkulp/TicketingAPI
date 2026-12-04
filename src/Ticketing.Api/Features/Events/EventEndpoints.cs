@@ -1,4 +1,5 @@
 using System.Data.Common;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ticketing.Api.Data;
 using Ticketing.Api.Domain;
@@ -20,9 +21,11 @@ public static class EventEndpoints
         group.MapGet("/{id:guid}/seats", SeatMap);
 
         group.MapPut("/{id:guid}", UpdateEvent);
+
+        group.MapDelete("/{id:guid}", DeleteEvent);
     }
 
-    public static async Task<IResult> CreateEvent(
+    private static async Task<IResult> CreateEvent(
         CreateEventRequest request,
         AppDbContext db,
         CancellationToken ct
@@ -83,7 +86,7 @@ public static class EventEndpoints
         return Results.Created($"/api/events/{ev.Id}", response);
     }
 
-    public static async Task<IResult> GetEvent(Guid id, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetEvent(Guid id, AppDbContext db, CancellationToken ct)
     {
         var result = await db
             .Events.AsNoTracking()
@@ -102,7 +105,7 @@ public static class EventEndpoints
         return result is null ? Results.NotFound() : Results.Ok(result);
     }
 
-    public static async Task<IResult> ListEvents(
+    private static async Task<IResult> ListEvents(
         AppDbContext db,
         CancellationToken ct,
         int page = 1,
@@ -143,7 +146,7 @@ public static class EventEndpoints
         return Results.Ok(new PagedResult<EventListItem>(items, page, pageSize, total));
     }
 
-    public static async Task<IResult> SeatMap(Guid id, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> SeatMap(Guid id, AppDbContext db, CancellationToken ct)
     {
         if (!await db.Events.AnyAsync(e => e.Id == id, ct))
             return Results.NotFound();
@@ -152,12 +155,14 @@ public static class EventEndpoints
             .Seats.AsNoTracking()
             .Where(s => s.EventId == id)
             .OrderBy(s => s.Row)
-            .ThenBy(s => s.Number);
+            .ThenBy(s => s.Number)
+            .Select(s => new SeatResponse(s.Id, s.Row, s.Number, s.Price, s.Status))
+            .ToListAsync(ct);
 
         return Results.Ok(seats);
     }
 
-    public static async Task<IResult> UpdateEvent(
+    private static async Task<IResult> UpdateEvent(
         Guid id,
         UpdateEventRequest request,
         AppDbContext db,
@@ -182,6 +187,7 @@ public static class EventEndpoints
             return Results.NotFound();
 
         ev.Name = request.Name;
+        ev.Description = request.Description;
         ev.Location = request.Location;
         ev.StartsAt = request.StartsAt;
 
@@ -190,5 +196,26 @@ public static class EventEndpoints
         return Results.Ok(
             new EventResponse(ev.Id, ev.Name, ev.Description, ev.StartsAt, ev.Location)
         );
+    }
+
+    private static async Task<IResult> DeleteEvent(Guid id, AppDbContext db, CancellationToken ct)
+    {
+        var ev = await db.Events.FirstOrDefaultAsync(e => e.Id == id, ct);
+
+        if (ev == null)
+            return Results.NotFound();
+
+        if (await db.Bookings.AnyAsync(b => b.Seat.EventId == id, ct))
+            return Results.Problem(
+                title: "Bookings found",
+                detail: "Event already has seats booked",
+                statusCode: StatusCodes.Status409Conflict
+            );
+
+        db.Events.Remove(ev);
+
+        await db.SaveChangesAsync(ct);
+
+        return Results.NoContent();
     }
 }
