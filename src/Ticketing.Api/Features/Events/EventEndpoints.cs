@@ -14,6 +14,12 @@ public static class EventEndpoints
         group.MapPost("/", CreateEvent);
 
         group.MapGet("/{id:guid}", GetEvent);
+
+        group.MapGet("/", ListEvents);
+
+        group.MapGet("/{id:guid}/seats", SeatMap);
+
+        group.MapPut("/{id:guid}", UpdateEvent);
     }
 
     public static async Task<IResult> CreateEvent(
@@ -41,6 +47,7 @@ public static class EventEndpoints
 
         if (errors.Count > 0)
             return Results.ValidationProblem(errors);
+
         var ev = new Event
         {
             Name = request.Name,
@@ -93,5 +100,95 @@ public static class EventEndpoints
             .FirstOrDefaultAsync(ct);
 
         return result is null ? Results.NotFound() : Results.Ok(result);
+    }
+
+    public static async Task<IResult> ListEvents(
+        AppDbContext db,
+        CancellationToken ct,
+        int page = 1,
+        int pageSize = 20,
+        string? name = null,
+        DateTimeOffset? from = null,
+        DateTimeOffset? to = null
+    )
+    {
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var query = db.Events.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(name))
+            query = query.Where(e => e.Name.ToLower().Contains(name.ToLower()));
+        if (from.HasValue)
+            query = query.Where(e => e.StartsAt >= from);
+        if (to.HasValue)
+            query = query.Where(e => e.StartsAt <= to);
+
+        var total = await query.CountAsync(ct);
+
+        var items = await query
+            .OrderBy(e => e.StartsAt)
+            .ThenBy(e => e.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(e => new EventListItem(
+                e.Id,
+                e.Name,
+                e.StartsAt,
+                e.Location,
+                e.Seats.Count(s => s.Status == SeatStatus.Available)
+            ))
+            .ToListAsync(ct);
+
+        return Results.Ok(new PagedResult<EventListItem>(items, page, pageSize, total));
+    }
+
+    public static async Task<IResult> SeatMap(Guid id, AppDbContext db, CancellationToken ct)
+    {
+        if (!await db.Events.AnyAsync(e => e.Id == id, ct))
+            return Results.NotFound();
+
+        var seats = db
+            .Seats.AsNoTracking()
+            .Where(s => s.EventId == id)
+            .OrderBy(s => s.Row)
+            .ThenBy(s => s.Number);
+
+        return Results.Ok(seats);
+    }
+
+    public static async Task<IResult> UpdateEvent(
+        Guid id,
+        UpdateEventRequest request,
+        AppDbContext db,
+        CancellationToken ct
+    )
+    {
+        var errors = new Dictionary<string, string[]>();
+
+        if (string.IsNullOrWhiteSpace(request.Name))
+            errors["Name"] = ["Name is required"];
+        if (string.IsNullOrWhiteSpace(request.Location))
+            errors["Location"] = ["Location is required"];
+        if (request.StartsAt <= DateTimeOffset.UtcNow)
+            errors["StartsAt"] = ["Start time must be in the future"];
+
+        if (errors.Count > 0)
+            return Results.ValidationProblem(errors);
+
+        var ev = await db.Events.FirstOrDefaultAsync(e => e.Id == id, ct);
+
+        if (ev == null)
+            return Results.NotFound();
+
+        ev.Name = request.Name;
+        ev.Location = request.Location;
+        ev.StartsAt = request.StartsAt;
+
+        await db.SaveChangesAsync(ct);
+
+        return Results.Ok(
+            new EventResponse(ev.Id, ev.Name, ev.Description, ev.StartsAt, ev.Location)
+        );
     }
 }
