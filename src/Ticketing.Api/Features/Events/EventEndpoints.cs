@@ -12,17 +12,39 @@ public static class EventEndpoints
     {
         var group = app.MapGroup("/api/events").WithTags("Events");
 
-        group.MapPost("/", CreateEvent);
+        group
+            .MapPost("/", CreateEvent)
+            .WithName("CreateEvent")
+            .Produces<EventResponse>(StatusCodes.Status201Created)
+            .ProducesValidationProblem();
 
-        group.MapGet("/{id:guid}", GetEvent);
+        group.MapGet("/", ListEvents).WithName("ListEvents").Produces<PagedResult<EventListItem>>();
 
-        group.MapGet("/", ListEvents);
+        group
+            .MapGet("/{id:guid}", GetEvent)
+            .WithName("GetEvent")
+            .Produces<EventDetailsResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapGet("/{id:guid}/seats", SeatMap);
+        group
+            .MapGet("/{id:guid}/seats", SeatMap)
+            .WithName("GetEventSeats")
+            .Produces<List<SeatResponse>>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapPut("/{id:guid}", UpdateEvent);
+        group
+            .MapPut("/{id:guid}", UpdateEvent)
+            .WithName("UpdateEvent")
+            .Produces<EventResponse>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapDelete("/{id:guid}", DeleteEvent);
+        group
+            .MapDelete("/{id:guid}", DeleteEvent)
+            .WithName("DeleteEvent")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
     private static async Task<IResult> CreateEvent(
@@ -151,7 +173,7 @@ public static class EventEndpoints
         if (!await db.Events.AnyAsync(e => e.Id == id, ct))
             return Results.NotFound();
 
-        var seats = db
+        var seats = await db
             .Seats.AsNoTracking()
             .Where(s => s.EventId == id)
             .OrderBy(s => s.Row)

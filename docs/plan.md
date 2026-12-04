@@ -17,7 +17,7 @@ Focus: concurrency-safe seat booking, temporary holds, idempotency, webhooks.
 - [x] Set up EF Core with Postgres, `AppDbContext`, and Fluent API configuration
 - [x] Unique index on `(EventId, Row, Number)`
 - [x] Create and read the first migration
-- [ ] Endpoints: create (with seat generation), list (paged), details, seat map, update, delete
+- [x] Endpoints: create (with seat generation), list (paged), details, seat map, update, delete
 - [ ] Request/response DTOs as records, validation, `ProblemDetails` errors
 - [ ] Paging, `AsNoTracking()`, projections, no N+1 queries
 - [ ] Swagger/OpenAPI and one integration test with `WebApplicationFactory`

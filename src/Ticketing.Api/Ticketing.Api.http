@@ -1,31 +1,33 @@
 @host = http://localhost:5040
 
-# POST {{host}}/api/events
-# Content-Type: application/json
-
-# {
-#   "name": "Jazz Night",
-#   "startsAt": "2027-03-14T19:00:00Z",
-#   "location": "Main Hall",
-#   "seatLayout": { "rows": 3, "seatsPerRow": 4, "price": 25.00 }
-# }
-
-GET {{host}}/api/events/01a23c44-9b1b-7939-90ae-3b94e84040cc
+POST {{host}}/api/events
 Content-Type: application/json
 
-# GET {{host}}/api/events
-# Content-Type: application/json
+{
+  "name": "Jazz Night",
+  "startsAt": "2027-03-14T19:00:00Z",
+  "location": "Main Hall",
+  "seatLayout": { "rows": 3, "seatsPerRow": 4, "price": 25.00 }
+}
 
-# GET {{host}}/api/events/01a23c44-9b1b-7939-90ae-3b94e84040cc/seats
-# Content-Type: application/json;
+GET {{host}}/api/events/01a23c08-d93e-7f5c-84ff-32af5d05fd6c
+Content-Type: application/json
+
+GET {{host}}/api/events
+Content-Type: application/json
+
+GET {{host}}/api/events/01a23c08-d93e-7f5c-84ff-32af5d05fd6c/seats
+Content-Type: application/json;
 
 
-# PUT {{host}}/api/events/01a23c44-9b1b-7939-90ae-3b94e84040cc
-# Content-Type: application/json
+PUT {{host}}/api/events/01a23c44-9b1b-7939-90ae-3b94e84040cc
+Content-Type: application/json
 
-# {
-#   "name": "Magic night",
-#   "description": "Play magic with a bunch of nerds!",
-#   "startsAt": "2027-03-16T19:00:00Z",
-#   "location": "Backroom"
-# }
+{
+  "name": "Magic night",
+  "description": "Play magic with a bunch of nerds!",
+  "startsAt": "2027-03-16T19:00:00Z",
+  "location": "Backroom"
+}
+
+DELETE {{host}}/api/events/01a23c08-d93e-7f5c-84ff-32af5d05fd6c
