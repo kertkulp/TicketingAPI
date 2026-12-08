@@ -1,6 +1,9 @@
 using System.Text.Json.Serialization;
+
 using Microsoft.EntityFrameworkCore;
+
 using Scalar.AspNetCore;
+
 using Ticketing.Api.Data;
 using Ticketing.Api.Features.Events;
 

@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+
 using Microsoft.AspNetCore.Mvc.Testing;
+
 using Ticketing.Api.Features.Events;
 
 public class EventEndpointTests(WebApplicationFactory<Program> factory)

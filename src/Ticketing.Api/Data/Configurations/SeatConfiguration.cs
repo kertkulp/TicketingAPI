@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
 using Ticketing.Api.Domain;
 
 namespace Ticketing.Api.Data.Configurations;
