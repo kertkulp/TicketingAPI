@@ -1,8 +1,4 @@
-using System.Data.Common;
-
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-
 using Ticketing.Api.Data;
 using Ticketing.Api.Domain;
 
