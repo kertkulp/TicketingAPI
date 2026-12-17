@@ -31,3 +31,11 @@ Content-Type: application/json
 }
 
 DELETE {{host}}/api/events/01a23c08-d93e-7f5c-84ff-32af5d05fd6c
+
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "Test@test.com",
+  "password": "TestPassword"
+}

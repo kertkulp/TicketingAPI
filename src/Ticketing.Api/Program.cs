@@ -1,10 +1,10 @@
 using System.Text.Json.Serialization;
-
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-
 using Scalar.AspNetCore;
-
 using Ticketing.Api.Data;
+using Ticketing.Api.Domain;
+using Ticketing.Api.Features.Auth;
 using Ticketing.Api.Features.Events;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,6 +24,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 builder.Services.AddProblemDetails();
 
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -41,5 +43,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 
 app.MapEventEndpoints();
+
+app.MapAuthEndpoints();
 
 app.Run();

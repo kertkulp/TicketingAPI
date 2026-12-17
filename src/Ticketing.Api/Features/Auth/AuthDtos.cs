@@ -1,6 +1,10 @@
 using Ticketing.Api.Domain;
 
-public record RegisterRequest(string Email, string Password, UserRole Role);
+namespace Ticketing.Api.Features.Auth;
+
+public record RegisterRequest(string Email, string Password);
+
+public record RegisterResponse(Guid Id, string Email, UserRole Role);
 
 public record LoginRequest(string Email, string Password);
 
