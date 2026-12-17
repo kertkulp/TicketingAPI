@@ -81,6 +81,7 @@ public static class AuthEndpoints
     private static async Task<IResult> Login(
         LoginRequest request,
         IPasswordHasher<User> hasher,
+        ITokenService token,
         AppDbContext db,
         CancellationToken ct
     )
@@ -100,6 +101,6 @@ public static class AuthEndpoints
         if (result == PasswordVerificationResult.Failed)
             return Results.Unauthorized();
 
-        return Results.Ok(new RegisterResponse(user.Id, user.Email, user.Role));
+        return Results.Ok(token.CreateToken(user));
     }
 }
