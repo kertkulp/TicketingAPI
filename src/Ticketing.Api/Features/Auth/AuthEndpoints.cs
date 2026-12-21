@@ -18,7 +18,11 @@ public static class AuthEndpoints
             .ProducesProblem(409)
             .WithName("Register");
 
-        group.MapPost("/login", Login).ProducesProblem(401).WithName("Login");
+        group
+            .MapPost("/login", Login)
+            .Produces<AuthResponse>()
+            .ProducesProblem(401)
+            .WithName("Login");
     }
 
     private static async Task<IResult> Register(

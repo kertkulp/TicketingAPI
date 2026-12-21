@@ -13,7 +13,10 @@ public static class EventEndpoints
         group
             .MapPost("/", CreateEvent)
             .WithName("CreateEvent")
+            .RequireAuthorization("Organizer")
             .Produces<EventResponse>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesValidationProblem();
 
         group.MapGet("/", ListEvents).WithName("ListEvents").Produces<PagedResult<EventListItem>>();
@@ -33,16 +36,22 @@ public static class EventEndpoints
         group
             .MapPut("/{id:guid}", UpdateEvent)
             .WithName("UpdateEvent")
+            .RequireAuthorization("Organizer")
             .Produces<EventResponse>()
             .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
 
         group
             .MapDelete("/{id:guid}", DeleteEvent)
             .WithName("DeleteEvent")
+            .RequireAuthorization("Organizer")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
     }
 
     private static async Task<IResult> CreateEvent(
